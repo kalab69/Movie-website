@@ -2,12 +2,14 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import Card from './Card';
 import DownloadModal from './DownloadModal';
+import Player, { useIsMobile } from './Player';
 
 const API_KEY = "18fff5e1b57ed556bacc51cd41ead165";
 
 function MovieDetails() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const isMobile = useIsMobile();
 
     const [movie, setMovie] = useState(null);
     const [trailerKey, setTrailerKey] = useState(null);
@@ -17,24 +19,22 @@ function MovieDetails() {
     const [isWatching, setIsWatching] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
     const [music, setMusic] = useState(null);
-
     useEffect(() => {
         const fetchMovieDetails = async () => {
             setIsLoading(true);
             try {
-                // Swapped 'similar' for 'recommendations' for much better accuracy
                 const response = await fetch(
                     `https://api.themoviedb.org/3/movie/${id}?api_key=${API_KEY}&append_to_response=videos,credits,recommendations,images&include_image_language=en,null`
                 );
                 const data = await response.json();
+
+                setMovie(data);
                 const musicResponse = await fetch(
                     `https://soundtrackdb.vercel.app/v1/titles/tmdb/${data.id}/music`
                 );
                 const musicData = await musicResponse.json();
                 setMusic(musicData);
-
-                setMovie(data);
-                document.title = data.title + ' - Novimovies'
+                document.title = (data.title) + ' - Novimovies';
 
                 const officialTrailer = data.videos?.results.find(
                     video => video.site === "YouTube" && (video.type === "Trailer" || video.type === "Teaser")
@@ -47,7 +47,6 @@ function MovieDetails() {
                 if (officialLogo) {
                     setLogoUrl(`https://image.tmdb.org/t/p/w500${officialLogo.file_path}`);
                 }
-
             } catch (error) {
                 console.error("Failed to fetch movie details:", error);
             } finally {
@@ -74,34 +73,17 @@ function MovieDetails() {
         ?.filter(actor => actor.profile_path)
         ?.slice(0, 18) || [];
 
-    if (isWatching) {
-        const embedUrl = `https://embed.vidrift.net/embed/movie/${movie.id}`
-        return (<div className="fullscreenPlayerOverlay">
-            {/* Manual Back Button */}
-            <button className="backBtn" onClick={() => setIsWatching(false)}>
-                ⬅ Back
-            </button>
+    const spotifyUrl = music?.music?.find(track => track.platform === "spotify" && track.url)?.url;
+    const spotifyIcon = (
+        <img src="https://cdn.simpleicons.org/spotify/1DB954" alt="" className="spotifyIcon" />
+    );
 
-            {/* Video Player Embedder */}
-            <div className="playerWrapper">
-                <iframe
-                    src={embedUrl}
-                    width="100%"
-                    height="100%"
-                    frameborder="0"
-                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                    allowfullscreen
-                    referrerpolicy="no-referrer"
-                    title="Video player"
-                />
-            </div>
-        </div>
-        )
+    if (isWatching) {
+        const embedUrl = `https://embed.vidrift.net/embed/movie/${movie.id}`;
+        return <Player src={embedUrl} onClose={() => setIsWatching(false)} />;
     }
 
     return (
-        // 4. Render the modal right before your component returns its root div:
-
         <div className="movieContainer">
             {/* HERO SECTION */}
             <div className="heroSection">
@@ -109,13 +91,13 @@ function MovieDetails() {
                     ⬅ Back
                 </button>
 
-                {trailerKey && (
+                {trailerKey && !isMobile && (
                     <button className="muteToggleBtn" onClick={() => setIsMuted(!isMuted)}>
                         {isMuted ? "🔇 Unmute" : "🔊 Mute"}
                     </button>
                 )}
 
-                {trailerKey ? (
+                {trailerKey && !isMobile ? (
                     <div className="videoBackgroundWrapper">
                         <iframe
                             className="bgVideo"
@@ -149,7 +131,7 @@ function MovieDetails() {
                     <p className="heroOverview">{movie.overview}</p>
                     <div className="heroButtons">
                         <button className="playNowBtn" onClick={() => {
-                            setIsWatching(true)
+                            setIsWatching(true);
                         }}>▶ Play</button>
                         <button className="downloadBtn" onClick={() => setIsDownloading(true)}>
                             <img
@@ -158,35 +140,14 @@ function MovieDetails() {
                                 className="btnIcon"
                             />
                         </button>
-                        {music?.music?.some(track => track.platform === "spotify" && track.url) ? (
-                            <a
-                                className="spotifyBtn"
-                                href={
-                                    music.music.find(
-                                        track => track.platform === "spotify" && track.url
-                                    ).url
-                                }
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Open Spotify soundtrack"
-                            >
-                                <img
-                                    src="https://cdn.simpleicons.org/spotify/1DB954?utm_source=chatgpt.com"
-                                    alt=""
-                                    className="spotifyIcon"
-                                />
+                        {spotifyUrl ? (
+                            <a className="spotifyBtn" href={spotifyUrl} target="_blank"
+                                rel="noopener noreferrer" aria-label="Open Spotify soundtrack">
+                                {spotifyIcon}
                             </a>
                         ) : (
-                            <button
-                                className="spotifyBtn"
-                                disabled
-                                aria-label="Spotify soundtrack unavailable"
-                            >
-                                <img
-                                    src="https://cdn.simpleicons.org/spotify/1DB954?utm_source=chatgpt.com"
-                                    alt=""
-                                    className="spotifyIcon"
-                                />
+                            <button className="spotifyBtn" disabled aria-label="Spotify soundtrack unavailable">
+                                {spotifyIcon}
                             </button>
                         )}
                     </div>
@@ -200,10 +161,7 @@ function MovieDetails() {
                     <div className="castScrollContainer">
                         {castList.map(actor => (
                             <div key={actor.id} className="castCard">
-                                <img
-                                    src={actor.profile_path ? `https://image.tmdb.org/t/p/w185${actor.profile_path}` : "placeholder.png"}
-                                    alt={actor.name}
-                                />
+                                <img src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`} alt={actor.name} />
                                 <p className="actorName">{actor.name}</p>
                                 <p className="charName">{actor.character}</p>
                             </div>
@@ -218,7 +176,7 @@ function MovieDetails() {
                             {recommendedMovies.map(recMovie => (
                                 <Card
                                     key={recMovie.id}
-                                    image={recMovie.poster_path ? `https://image.tmdb.org/t/p/w500${recMovie.poster_path}` : "placeholder.png"}
+                                    image={recMovie.poster_path ? `https://image.tmdb.org/t/p/w500${recMovie.poster_path}` : "/placeholder.png"}
                                     title={recMovie.title}
                                     year={recMovie.release_date}
                                     rating={recMovie.vote_average}

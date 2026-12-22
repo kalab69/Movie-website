@@ -1,13 +1,36 @@
 import { Link, NavLink, useNavigate, useSearchParams, useLocation } from "react-router-dom"
+import { useState, useEffect } from "react"
+
+const GENRES = [
+    [10759, "Action & Adventure"], [16, "Animation"], [35, "Comedy"],
+    [80, "Crime"], [99, "Documentary"], [18, "Drama"],
+    [10751, "Family"], [9648, "Mystery"], [37, "Western"],
+];
+
+function Icon({ d }) {
+    return (
+        <svg className="tabIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={d} />
+        </svg>
+    );
+}
 
 function NavBar() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const location = useLocation();
+    const [panel, setPanel] = useState(null); // "genres", "search" or null
 
-    const currentSearchValue = location.pathname === "/search"
-        ? (searchParams.get('q') || "")
-        : "";
+    const onSearchPage = location.pathname === "/search";
+    const currentSearchValue = onSearchPage ? (searchParams.get('q') || "") : "";
+
+    // Close the genre panel when the page changes (search stays open while typing)
+    useEffect(() => {
+        setPanel(open => (open === "search" && onSearchPage ? open : null));
+    }, [location.pathname, location.search, onSearchPage]);
+
+    const toggle = name => setPanel(open => (open === name ? null : name));
 
     function searchMovie(event) {
         const value = event.target.value;
@@ -19,43 +42,50 @@ function NavBar() {
     }
 
     function filterGenre(id) {
-        // If user is on TV, stay on TV; otherwise default to Movies (/movies)
-        const basePath = location.pathname.startsWith("/tv") ? "/tv" : "/movies";
+        const basePath = location.pathname.toLowerCase().startsWith("/tv") ? "/tv" : "/movies";
+        setPanel(null);
         navigate(`${basePath}?genre=${id}`);
     }
 
     return (
         <div className="navContainer">
-            <div className="navBar">
+            <nav className="navBar">
                 <Link to="/" className="logo">
-                    <img src="icon.png" alt="logo" />
+                    <img src="/icon.png" alt="logo" />
                 </Link>
-                <NavLink to="/movies" id="movieBtn" className={({isActive}) => isActive ? "isActive" : ""}>Movies</NavLink>
-                <NavLink to="/tv" id="movieBtn" className={({isActive}) => isActive ? "isActive" : ""}>TV Shows</NavLink>
+                <NavLink to="/movies" id="movieBtn" className={({ isActive }) => isActive || location.pathname === "/" ? "isActive" : ""}>
+                    <Icon d="M4 4h16v16H4zM8 4v16M16 4v16M4 12h16" />
+                    Movies
+                </NavLink>
+                <NavLink to="/tv" id="movieBtn" className={({ isActive }) => isActive ? "isActive" : ""}>
+                    <Icon d="M3 7h18v13H3zM8 2l4 5 4-5" />
+                    TV Shows
+                </NavLink>
                 <div className="genreMenu">
-                    <button className="genreBtn">Genres</button>
-                    <div className="genres">
-                        <button onClick={() => filterGenre(10759)}>Action & Adventure</button>
-                        <button onClick={() => filterGenre(16)}>Animation</button>
-                        <button onClick={() => filterGenre(35)}>Comedy</button>
-                        <button onClick={() => filterGenre(80)}>Crime</button>
-                        <button onClick={() => filterGenre(99)}>Documentary</button>
-                        <button onClick={() => filterGenre(18)}>Drama</button>
-                        <button onClick={() => filterGenre(10751)}>Family</button>
-                        <button onClick={() => filterGenre(9648)}>Mystery</button>
-                        <button onClick={() => filterGenre(37)}>Western</button>
+                    <button className={`genreBtn ${panel === "genres" ? "selected" : ""}`} onClick={() => toggle("genres")}>
+                        <Icon d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+                        Genres
+                    </button>
+                    <div className={`genres ${panel === "genres" ? "open" : ""}`}>
+                        {GENRES.map(([id, name]) => (
+                            <button key={id} onClick={() => filterGenre(id)}>{name}</button>
+                        ))}
                     </div>
                 </div>
-                <div className="searchBox">
-                    <img src="search.png" alt="search" />
-                    <input 
+                <button className={`searchToggle ${panel === "search" ? "selected" : ""}`} onClick={() => toggle("search")}>
+                    <Icon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
+                    Search
+                </button>
+                <div className={`searchBox ${panel === "search" ? "open" : ""}`}>
+                    <img src="/search.png" alt="" />
+                    <input
                         type="text"
                         onChange={searchMovie}
                         value={currentSearchValue}
                         placeholder="Search for Movie or Tv ..."
                     />
                 </div>
-            </div>
+            </nav>
         </div>
     )
 }

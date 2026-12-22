@@ -742,7 +742,7 @@ body {
 }
 
 .downloadBtn {
-    padding: 7px 25px;
+    padding: 12px 30px;
     font-size: 1.2rem;
     font-weight: bold;
     background-color: white;
@@ -760,7 +760,7 @@ body {
     width: 24px;
     height: 24px;
     object-fit: contain;
-
+    
 }
 
 .downloadBtn:hover {
