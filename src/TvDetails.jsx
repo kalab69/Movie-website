@@ -94,7 +94,7 @@ function MovieDetails() {
     );
 
     if (isWatching) {
-        const embedUrl = `https://embed.vidrift.net/embed/tv/${movie.id}/${activeSeason}/${activeEpisode}`;
+        const embedUrl = `https://cinesrc.st/embed/tv/${movie.id}/?s=${activeSeason}&e=${activeEpisode}`;
         return <Player src={embedUrl} onClose={() => setIsWatching(false)} />;
     }
 

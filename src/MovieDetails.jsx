@@ -79,7 +79,7 @@ function MovieDetails() {
     );
 
     if (isWatching) {
-        const embedUrl = `https://embed.vidrift.net/embed/movie/${movie.id}`;
+        const embedUrl = `https://cinesrc.st/embed/movie/${movie.id}`;
         return <Player src={embedUrl} onClose={() => setIsWatching(false)} />;
     }
 
