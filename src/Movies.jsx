@@ -1,7 +1,7 @@
 import Card from './Card'
 import SliderLoader from './SliderLoader'
 import { useState, useEffect, useRef } from 'react'
-import { useSearchParams, useNavigate } from 'react-router-dom'; // Import useNavigate
+import { useSearchParams, useNavigate } from 'react-router-dom';
 
 const ImageUrl = `https://image.tmdb.org/t/p/w500`;
 
@@ -23,23 +23,23 @@ function Movies() {
         setCount(1);
         setResults([]);
         window.scrollTo({ top: 0, behavior: "smooth" });
-         document.title = ('Movies' + ' - Novimovies');
+        document.title = `Movies - Novimovies`;
     }, [genreId]);
 
     useEffect(() => {
         const fetchMovies = async () => {
             setIsLoading(true);
             try {
-               const response = await fetch(Api_URL);
+                const response = await fetch(Api_URL);
                 const data = await response.json();
-                
+
                 setResults(prevResults => {
                     // Create a Set of existing movie IDs to check for duplicates
                     const existingIds = new Set(prevResults.map(movie => movie.id));
-                    
+
                     // Only keep new movies that aren't already in the list
                     const uniqueNewMovies = (data.results || []).filter(movie => !existingIds.has(movie.id));
-                    
+
                     return [...prevResults, ...uniqueNewMovies];
                 });
             } catch (e) {
@@ -69,8 +69,8 @@ function Movies() {
             <SliderLoader type={"movie"} />
             <div className="container" >
                 {results.filter(movie => movie.poster_path).map((movie) => (
-                    <Card 
-                        key={movie.id} 
+                    <Card
+                        key={movie.id}
                         image={ImageUrl + movie.poster_path}
                         title={movie.title}
                         year={movie.release_date}
@@ -92,4 +92,3 @@ function Movies() {
         </div>
     )
 }
-export default Movies;
