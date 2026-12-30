@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react'; 
 import { Route, Routes } from 'react-router-dom';
 import NavBar from './NavBar';
 import Movies from './Movies';
@@ -18,6 +19,7 @@ function App() {
                 <Route path="/tv" element={<Tv/>} />
                 <Route path="/search" element={<Search/>} />
             </Routes>
+            <Analytics />
         </>
     )
 }

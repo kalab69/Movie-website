@@ -1,7 +1,7 @@
 // Put this file in the project root, next to package.json (not inside src).
 export const config = {
   // every page, but not files such as .js, .css or images
-  matcher: ['/((?!assets/|.*\\..*).*)'],
+  matcher: ['/((?!_vercel/|assets/|.*\\..*).*)'],
 };
 
 const SITE_NAME = 'Novi Movies';
@@ -107,6 +107,9 @@ async function getMeta(url, defaults) {
 }
 
 export default async function middleware(request) {
+  // only page visits; analytics data is sent with POST and must pass through
+  if (request.method !== 'GET') return;
+
   try {
     const url = new URL(request.url);
     const page = await fetch(new URL('/index.html', url.origin));
