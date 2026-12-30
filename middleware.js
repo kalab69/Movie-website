@@ -122,7 +122,14 @@ export default async function middleware(request) {
     const image = escapeHtml(meta.image);
     const pageUrl = escapeHtml(url.href);
 
+    // the one official address for this page, ignoring tracking parameters
+    const genreId = url.searchParams.get('genre');
+    const canonical = escapeHtml(
+      url.origin + url.pathname + (genreId && GENRES[genreId] ? `?genre=${genreId}` : '')
+    );
+
     const tags = `
+    <link rel="canonical" href="${canonical}">
     <title>${title}</title>
     <meta name="description" content="${description}">
     <meta property="og:site_name" content="${SITE_NAME}">
@@ -139,6 +146,7 @@ export default async function middleware(request) {
 
     // Remove the default tags from index.html so there are no duplicates
     const html = source
+      .replace(/<link[^>]+rel=["']canonical["'][^>]*>/gi, '')
       .replace(/<title>[\s\S]*?<\/title>/i, '')
       .replace(/<meta[^>]+(name|property)=["'](description|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi, '')
       .replace('</head>', () => `${tags}</head>`);
