@@ -23,7 +23,7 @@ function Movies() {
         setCount(1);
         setResults([]);
         window.scrollTo({ top: 0, behavior: "smooth" });
-        document.title = `Movies - Novimovies`;
+         document.title = ('Movies' + ' - Novimovies');
     }, [genreId]);
 
     useEffect(() => {
@@ -89,6 +89,8 @@ function Movies() {
                     </div>
                 )}
             </div>
-        </div>
+               </div>
     )
 }
+
+export default Movies;

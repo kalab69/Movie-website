@@ -4,12 +4,12 @@ export const config = {
   matcher: ['/((?!_vercel/|assets/|.*\\..*).*)'],
 };
 
-const SITE_NAME = 'Novi Movies';
+const SITE_NAME = 'Novimovies';
 const TMDB_API_KEY = '18fff5e1b57ed556bacc51cd41ead165';
 const MAX_LENGTH = 160;
 // used only if index.html has no title or description
 const DEFAULT_DESCRIPTION =
-  'Discover popular movies, explore different genres and find your next favourite film on Vivo Movies.';
+  'Discover popular movies, explore different genres and find your next favourite film on Novimovies.';
 
 const GENRES = {
   28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime',
