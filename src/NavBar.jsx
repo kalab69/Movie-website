@@ -42,6 +42,7 @@ function NavBar() {
     }
 
     function filterGenre(id) {
+        document.activeElement?.blur();
         const basePath = location.pathname.toLowerCase().startsWith("/tv") ? "/tv" : "/movies";
         setPanel(null);
         navigate(`${basePath}?genre=${id}`);

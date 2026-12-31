@@ -2,8 +2,10 @@ import Card from "./Card";
 import SliderLoader from "./SliderLoader";
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
+import { isTv } from './UseTv';
 
 const ImageUrl = `https://image.tmdb.org/t/p/w500`;
+const MAX_ITEMS = isTv ? 200 : Infinity;
 
 function Tv() {
   const [searchParams] = useSearchParams();
@@ -53,24 +55,16 @@ function Tv() {
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      (entries) => {
-        const target = entries[0];
-        if (target.isIntersecting && !isLoading) {
-          setCount((prevCount) => prevCount + 1);
-        }
-      },
-      { rootMargin: "300px" },
+        (entries) => {
+            if (entries[0].isIntersecting && !isLoading && results.length < MAX_ITEMS) {
+                setCount(prevCount => prevCount + 1);
+            }
+        },
+        { rootMargin: "300px" }
     );
-
-    if (observerTarget.current) {
-      observer.observe(observerTarget.current);
-    }
-    return () => {
-      if (observerTarget.current) {
-        observer.unobserve(observerTarget.current);
-      }
-    };
-  }, [isLoading]);
+    if (observerTarget.current) observer.observe(observerTarget.current);
+    return () => { if (observerTarget.current) observer.unobserve(observerTarget.current); };
+}, [isLoading, results.length]);
 
   return (
     <div className="mainBody">

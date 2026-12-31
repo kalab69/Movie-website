@@ -6,8 +6,12 @@ import Tv from './Tv';
 import Search from './Search';
 import MovieDetails from './MovieDetails';
 import TvDetails from './TvDetails';
+import { useTvNavigation, useTvBackKey } from './UseTv';  
+
 
 function App() {
+     useTvNavigation();   
+    useTvBackKey();  
     return(
         <>
             <NavBar/>

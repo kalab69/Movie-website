@@ -424,7 +424,8 @@ body {
     width: 200px;
 }
 
-.genreMenu:hover .genres {
+.genreMenu:hover .genres,
+.genreMenu:focus-within .genres {
     display: flex;
     flex-direction: column;
     background-color: rgba(0, 0, 0, 0.7);
@@ -1343,4 +1344,49 @@ body {
     text-decoration: none;
     color: inherit;
     display: block;
+}
+/* ===== TV support ===== */
+
+/* Visible focus ring for the remote */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 4px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* Card links */
+.cardLink {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.15s ease;
+}
+
+.cardLink:focus-visible {
+    transform: scale(1.06);
+    position: relative;
+    z-index: 2;
+}
+
+/* Only applies when the app detects a TV */
+body.tv {
+    font-size: 22px;
+    padding: 2vh 3vw;          /* keeps content away from the cropped screen edges */
+}
+
+body.tv * {
+    backdrop-filter: none !important;   /* heavy effect for TV chips */
+}
+.bgVideo {
+    pointer-events: none;   /* the background video can never take focus or clicks */
+}
+
+.castCard:focus-visible {
+    outline: 4px solid #ffffff;
+    outline-offset: 4px;
+}
+select:focus-visible {
+    outline: 4px solid #ffffff;
+    outline-offset: 4px;
 }

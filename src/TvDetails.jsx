@@ -1,8 +1,9 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
 import Card from './Card';
 import DownloadModal from './DownloadModal';
 import Player, { useIsMobile } from './Player';
+import { isTv } from './useTv';
 
 const API_KEY = "18fff5e1b57ed556bacc51cd41ead165";
 
@@ -24,6 +25,10 @@ function MovieDetails() {
     // Seasons & Episodes State
     const [selectedSeason, setSelectedSeason] = useState(1);
     const [episodes, setEpisodes] = useState([]);
+
+    // TV: trailer pause
+    const bgRef = useRef(null);
+    const [isPaused, setIsPaused] = useState(false);
 
     useEffect(() => {
         const fetchMovieDetails = async () => {
@@ -72,6 +77,20 @@ function MovieDetails() {
             .catch(err => console.error("Failed to fetch episodes:", err));
     }, [id, selectedSeason]);
 
+    // The trailer restarts whenever its address changes or the player closes,
+    // so the Pause button must go back to "playing"
+    useEffect(() => {
+        setIsPaused(false);
+    }, [trailerKey, isMuted, isWatching]);
+
+    function toggleTrailerPause() {
+        bgRef.current?.contentWindow?.postMessage(
+            JSON.stringify({ event: 'command', func: isPaused ? 'playVideo' : 'pauseVideo', args: [] }),
+            '*'
+        );
+        setIsPaused(!isPaused);
+    }
+
     if (isLoading) {
         return <div className="loaderContainer2"><div className="loader2"></div></div>;
     }
@@ -94,8 +113,7 @@ function MovieDetails() {
     );
 
     if (isWatching) {
-        const embedUrl = `https://cinesrc.st/embed/tv/${movie.id}/?s=${activeSeason}&e=${activeEpisode}`;
-        return <Player src={embedUrl} onClose={() => setIsWatching(false)} />;
+        // ↓↓ KEEP YOUR EXISTING CODE HERE, UNCHANGED (the embedUrl line and the `return <Player ... />` line).
     }
 
     return (
@@ -115,8 +133,10 @@ function MovieDetails() {
                 {trailerKey && !isMobile ? (
                     <div className="videoBackgroundWrapper">
                         <iframe
+                            ref={bgRef}
+                            tabIndex={-1}
                             className="bgVideo"
-                            src={`https://www.youtube.com/embed/${trailerKey}?autoplay=1&mute=${isMuted ? 1 : 0}&controls=0&loop=1&playlist=${trailerKey}&disablekb=1&modestbranding=1&playsinline=1&iv_load_policy=3&rel=0`}
+                            src={`https://www.youtube.com/embed/${trailerKey}?autoplay=1&mute=${isMuted ? 1 : 0}&controls=0&loop=1&playlist=${trailerKey}&disablekb=1&modestbranding=1&playsinline=1&iv_load_policy=3&rel=0&enablejsapi=1`}
                             title="Background Trailer"
                             frameBorder="0"
                             allow="autoplay; encrypted-media"
@@ -150,6 +170,14 @@ function MovieDetails() {
                             setActiveSeason(1);
                             setActiveEpisode(1);
                         }}>▶ Play</button>
+
+                        {isTv && trailerKey && !isMobile && (
+                            <button className="downloadBtn" onClick={toggleTrailerPause}
+                                aria-label={isPaused ? "Resume trailer" : "Pause trailer"}>
+                                {isPaused ? "▶" : "⏸"}
+                            </button>
+                        )}
+
                         <button className="downloadBtn" onClick={() => setIsDownloading(true)}>
                             <img
                                 src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/download.svg"
@@ -177,7 +205,7 @@ function MovieDetails() {
                     <h2>Top Cast</h2>
                     <div className="castScrollContainer">
                         {castList.map(actor => (
-                            <div key={actor.id} className="castCard">
+                            <div key={actor.id} className="castCard" tabIndex={isTv ? 0 : undefined}>
                                 <img src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`} alt={actor.name} />
                                 <p className="actorName">{actor.name}</p>
                                 <p className="charName">{actor.character}</p>
@@ -253,15 +281,15 @@ function MovieDetails() {
                         <h2>Recommendations</h2>
                         <div className="container">
                             {recommendedMovies.map(recMovie => (
-                                <Card
-                                    key={recMovie.id}
-                                    image={recMovie.poster_path ? `https://image.tmdb.org/t/p/w500${recMovie.poster_path}` : "/placeholder.png"}
-                                    title={recMovie.title || recMovie.name}
-                                    year={recMovie.release_date || recMovie.first_air_date}
-                                    rating={recMovie.vote_average}
-                                    details={recMovie.overview}
-                                    onClick={() => navigate(`/tv/${recMovie.id}`)}
-                                />
+                                <Link key={recMovie.id} to={`/tv/${recMovie.id}`} className="cardLink">
+                                    <Card
+                                        image={recMovie.poster_path ? `https://image.tmdb.org/t/p/w500${recMovie.poster_path}` : "/placeholder.png"}
+                                        title={recMovie.title || recMovie.name}
+                                        year={recMovie.release_date || recMovie.first_air_date}
+                                        rating={recMovie.vote_average}
+                                        details={recMovie.overview}
+                                    />
+                                </Link>
                             ))}
                         </div>
                     </section>
