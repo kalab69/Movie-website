@@ -1339,3 +1339,8 @@ body {
     align-items: center;
     gap: 12px;
 }
+.cardLink {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
