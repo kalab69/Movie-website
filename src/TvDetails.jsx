@@ -94,7 +94,7 @@ function MovieDetails() {
     );
 
     if (isWatching) {
-        const embedUrl = `https://cinesrc.st/embed/tv/${movie.id}/?s=${activeSeason}&e=${activeEpisode}`;
+        const embedUrl = `https://vidarium.st/embed/tv/${movie.id}/${activeSeason}/${activeEpisode}`;
         return <Player src={embedUrl} onClose={() => setIsWatching(false)} />;
     }
 
