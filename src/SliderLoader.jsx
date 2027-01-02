@@ -122,8 +122,8 @@ function SliderLoader(props) {
     // --- If Play is clicked, render the Fullscreen Player Overlay ---
     if (isWatching) {
         const embedUrl = props.type === 'movie'
-            ? `https://embed.vidrift.net/embed/movie/${currentMovie.id}`
-            : `https://embed.vidrift.net/embed/tv/${currentMovie.id}/1/1`;
+            ? `https://vidarium.st/embed/movie/${currentMovie.id}`
+            : `https://vidarium.st/embed/tv/${currentMovie.id}/1/1`;
 
         return (
             <div className="fullscreenPlayerOverlay">
@@ -142,6 +142,7 @@ function SliderLoader(props) {
                         allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                         allowFullScreen
                         referrerPolicy="no-referrer"
+                        sandbox="allow-scripts allow-same-origin"
                         title="Video player"
                     />
                 </div>
